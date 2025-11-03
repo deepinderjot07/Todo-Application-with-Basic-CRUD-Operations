@@ -1,0 +1,66 @@
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+
+function App() {
+  const [todos, setTodos] = useState([]);
+  const [task, setTask] = useState("");
+
+  // Fetch todos
+  useEffect(() => {
+    axios.get("http://localhost:5000/todos")
+      .then(res => setTodos(res.data))
+      .catch(err => console.error(err));
+  }, []);
+
+  // Add todo
+  const addTodo = () => {
+    axios.post("http://localhost:5000/todos", { task })
+      .then(res => setTodos([...todos, res.data]))
+      .catch(err => console.error(err));
+    setTask("");
+  };
+
+  // Delete todo
+  const deleteTodo = (id) => {
+    axios.delete(`http://localhost:5000/todos/${id}`)
+      .then(() => setTodos(todos.filter(todo => todo._id !== id)))
+      .catch(err => console.error(err));
+  };
+
+  // Update todo
+  const updateTodo = (id) => {
+    const updatedTask = prompt("Edit Task:");
+    if (updatedTask) {
+      axios.put(`http://localhost:5000/todos/${id}`, { task: updatedTask })
+        .then(res => {
+          setTodos(todos.map(todo => todo._id === id ? res.data : todo));
+        })
+        .catch(err => console.error(err));
+    }
+  };
+
+  return (
+    <div className="App" style={{ textAlign: "center", marginTop: "50px" }}>
+      <h1>📝 Todo Application</h1>
+      <input
+        type="text"
+        value={task}
+        onChange={(e) => setTask(e.target.value)}
+        placeholder="Enter a task"
+      />
+      <button onClick={addTodo}>Add</button>
+
+      <ul style={{ listStyle: "none" }}>
+        {todos.map(todo => (
+          <li key={todo._id}>
+            {todo.task}
+            <button onClick={() => updateTodo(todo._id)}>✏️</button>
+            <button onClick={() => deleteTodo(todo._id)}>🗑️</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default App;
